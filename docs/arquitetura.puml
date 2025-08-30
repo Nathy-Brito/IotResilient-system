@@ -1,0 +1,31 @@
+@startuml
+!define RECTANGLE class
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333
+}
+
+RECTANGLE Edge {
+  :Sensor Temperatura;
+  :Sensor Vibração;
+  :Sensor Presença;
+  :Atuador;
+}
+
+RECTANGLE Fog {
+  :Gateway MQTT;
+  :Servidor CoAP;
+  :Pré-processamento;
+}
+
+RECTANGLE Cloud {
+  :API REST (FastAPI);
+  :Armazenamento;
+  :Dashboard (Chart.js);
+  :Alerta Inteligente;
+}
+
+Edge -down-> Fog : MQTT/CoAP
+Fog -down-> Cloud : REST/JSON
+Cloud -right-> Dashboard : WebSocket/HTTP
+@enduml

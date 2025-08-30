@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>IoT Dashboard - Dados em Tempo Real</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        #chart-container { width: 80vw; height: 60vh; }
+    </style>
+</head>
+<body>
+    <h1>Dashboard IoT - Temperatura em Tempo Real</h1>
+    <div id="chart-container">
+        <canvas id="tempChart"></canvas>
+    </div>
+    <script>
+        const ctx = document.getElementById('tempChart').getContext('2d');
+        const tempChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Temperatura (°C)',
+                    data: [],
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: { title: { display: true, text: 'Horário' } },
+                    y: { title: { display: true, text: 'Temperatura (°C)' }, min: 0, max: 120 }
+                }
+            }
+        });
+
+        async function fetchData() {
+            try {
+                // Substitua o token abaixo pelo JWT válido gerado na sua aplicação
+                const token = 'SEU_TOKEN_JWT_AQUI';
+                const response = await fetch('http://localhost:8000/api/data', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await response.json();
+                const temps = data.filter(d => d.temperature !== undefined);
+                tempChart.data.labels = temps.map(d => new Date(d.timestamp * 1000).toLocaleTimeString());
+                tempChart.data.datasets[0].data = temps.map(d => d.temperature);
+                tempChart.update();
+            } catch (e) {
+                console.error('Erro ao buscar dados:', e);
+            }
+        }
+        setInterval(fetchData, 3000);
+        fetchData();
+    </script>
+</body>
+</html>
